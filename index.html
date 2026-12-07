@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資安選擇題庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and exact
+   IDEA the machine-read answer sheet (電腦答案卡): vermilion print, pencil-filled bubbles
+   PICTURE the live question card with big bubbles, beside the full answer sheet grid of all questions
+   COLOUR white paper, graphite ink, vermilion sheet print, green for right
+   TYPE Noto Sans TC 900 display + Noto Sans TC text
+   LAYOUT laptop: card left (wide), sheet right; phone: title, card, sheet below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1b1a,#f1ebe7);--mute:light-dark(#6d6460,#a89c96);--red:light-dark(#d9411e,#ff7a55);--redbg:light-dark(#fdeee9,#2a1a15);--line:light-dark(#f2b9a8,#5a3127);--ok:light-dark(#1f7a3d,#5fd38a);--okbg:light-dark(#e6f4ea,#13251a);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#2c1614);--lead:light-dark(#2b2b2b,#e8e2de)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding:18px max(5vw,16px) 16px}
+.top-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{margin:0;font-size:clamp(30px,4vw,44px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-size:15px;opacity:.9}
+.score{display:flex;gap:20px;font-variant-numeric:tabular-nums}
+.score div{text-align:right}
+.score b{display:block;font-size:30px;font-weight:900;line-height:1}
+.score span{font-size:13px;opacity:.9}
+.bar{background:var(--redbg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.gap{flex:1}
+</style>
+<header class="top"><div class="top-in">
+<div><h1>資安選擇題庫</h1><p class="sub">Information Security Fundamentals and Practices · 第 9–13 章 · 共 55 題</p></div>
+<div class="score"><div><b id="sRight">0</b><span>答對</span></div><div><b id="sDone">0</b><span>已作答</span></div><div><b id="sPct">–</b><span>正確率</span></div></div>
+</div></header>
+<nav class="bar"><div class="bar-in" id="chips"></div></nav>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);background:var(--bg)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--mute);font-size:14px;margin-bottom:10px}
+.meta b{color:var(--red);font-weight:700}
+.q{font-size:clamp(19px,2.2vw,23px);font-weight:700;line-height:1.5;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;transition:background .15s}
+.opt:hover:not(:disabled){background:var(--redbg)}
+.opt:disabled{cursor:default}
+.bub{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;color:var(--red);font-weight:700;font-size:15px}
+.opt.pick .bub{background:var(--lead);border-color:var(--lead);color:var(--bg)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.exp{margin-top:18px;padding:14px 16px;border-radius:10px;font-size:16px;display:none}
+.exp.show{display:block}
+.exp.ok{background:var(--okbg)}.exp.no{background:var(--badbg)}
+.exp strong{display:block;margin-bottom:2px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.btn{min-height:46px;padding:8px 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:500}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{color:var(--mute);font-size:13px;margin-left:auto}
+.done{text-align:center;padding:20px 0}
+.done b{display:block;font-size:72px;font-weight:900;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}
+</style>
+<main>
+<section class="card" id="card" aria-live="polite"></section>
+
+<style>
+.sheet{border:1.5px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:16px}
+.sheet h2{margin:0 0 4px;font-size:17px;color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--red)}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--red);background:var(--bg);color:var(--red);font-size:12px;font-variant-numeric:tabular-nums;padding:0;display:grid;place-items:center}
+.cell.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.cell.cur{outline:3px solid var(--lead);outline-offset:1px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools .btn{flex:1 1 auto;min-height:42px;font-size:14px;padding:6px 12px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}.grid{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}}
+@media(max-width:600px){.score b{font-size:24px}.hint{display:none}.opt{min-height:52px;padding:8px 12px}}
+</style>
+<aside class="sheet">
+<h2>答案卡</h2>
+<div class="legend"><span><i></i>未作答</span><span><i style="background:var(--ok);border-color:var(--ok)"></i>答對</span><span><i style="background:var(--bad);border-color:var(--bad)"></i>答錯</span></div>
+<div class="grid" id="grid"></div>
+<div class="tools">
+<button class="btn main" id="shuffle">隨機 10 題</button>
+<button class="btn" id="wrongOnly">只練錯題</button>
+<button class="btn" id="reset">重新開始</button>
+</div>
+<p class="note">隨機 10 題從目前勾選的章節抽題；點章節或題號回到完整題庫。答案以投影片標示為準。鍵盤：1–4 或 A–D 作答，Enter／→ 下一題。</p>
+</aside>
+</main>
+
+<script>
+{
+const CH={9:'防火牆',10:'入侵偵測 IDPS',11:'惡意程式',12:'系統安全',13:'實體安全'};
+// [章, 題目, 選項, 正解索引, 解析, 頁碼]
+const Q=[
+[9,'「狀態檢查防火牆(Stateful inspection firewalls)」大概不會使用以下哪一個OSI網路層的訊息？',['Data-link layer','Network layer','Transport layer','Application layer'],3,'狀態檢查只追蹤到傳輸層的連線狀態（TCP/UDP），不解析應用層內容。','P.10'],
+[9,'「封包過濾防火牆(packet filter)」至少需要以下哪一個OSI網路層的訊息？',['Network layer','Transport layer','Presentation layer','Application layer'],0,'封包過濾依 IP 標頭（來源／目的位址、協定）判斷，至少要網路層資訊。','P.6'],
+[9,'以下哪一種防火牆最難防禦「IP位址偽裝」之類的攻擊？',['Packet filter firewalls(封包過濾防火牆)','Stateful inspection firewalls(狀態檢查防火牆)','Application-proxy gateway firewalls(應用代理閘道防火牆)','None of above can defend(以上皆無法防禦)'],0,'封包過濾只看標頭上的 IP，來源位址一偽造就被騙過。','P.9'],
+[9,'以下哪一種防火牆最難防禦短時間內湧入大量封包的DoS攻擊？',['Packet filter firewalls','Stateful inspection firewalls','Application-proxy gateway firewalls','None of above can defend'],2,'應用代理要把每個封包拆到應用層處理，負擔最重，最容易被大量封包塞爆。','P.14'],
+[9,'以下哪一種防火牆可以掃描電子郵件的內容，包括過濾Java scripts等？',['Packet filter firewalls','Stateful inspection firewalls','Application-proxy gateway firewalls','None of above can defend'],2,'只有應用代理閘道會解析應用層內容，才能檢查郵件與 script。','P.12'],
+[9,'以下哪一個區域是在兩個防火牆或路由器之間？裡面的組件或主機要能被比較自由地存取。',['Intranet','DMZ','Internet','Extranet'],1,'DMZ（非軍事區）夾在內外防火牆之間，放對外服務的主機。','P.20'],
+[9,'防火牆應該設法阻擋以下哪一種檔案類型進入網路及系統？',['DLL','COM','SCR','All above'],3,'DLL、COM、SCR 都是可執行檔類型，常被用來夾帶惡意程式。','P.26'],
+[9,'Windows Defender的主要功能為何？',['Anti-spam(反垃圾郵件)','Anti-virus(電腦防毒)','Anti-phishing(反網釣)','None of above'],2,'投影片標示為 C。注意：實務上 Windows Defender 是內建防毒（早期為反間諜軟體），反網釣主要由 SmartScreen 負責；考試以課本為準，建議向老師確認。','P.17'],
+[9,'如果由不明外部系統所傳來的封包，目的位址是防火牆，最可能是以下哪種情況？',['廠商正在更新防火牆軟體','該防火牆為代理伺服器','駭客對防火牆進行探測或攻擊','以上皆非'],2,'正常流量是經過防火牆，不會以防火牆本身為目的地；外部直指防火牆多半是探測或攻擊。','P.24'],
+[9,'如果以下安全區域都存在一個組織裡，那麼電子郵件伺服器比較適合放在哪一個區域？',['外部DMZ','內部DMZ','內部保護網路','以上皆非'],1,'郵件伺服器需對外收信又存有內部資料，放在內部 DMZ 兼顧可達性與保護。','P.20'],
+[10,'以下哪一種組件最適合監視網路上未獲授權的活動？',['Host-based IDS','Firewall','VPN','Network-based IDS'],3,'網路型 IDS 監看整段網路流量；主機型只看單一主機。','P.18'],
+[10,'IDPS可以對偵測到的威脅做出反應，試圖阻止它成功。以下哪一項是這種主動的反應？',['發入侵警示訊息','記錄入侵事件','變更防火牆設定來阻擋特定IP位址','以上皆是'],2,'警示與記錄是被動反應；改防火牆規則擋 IP 才是主動阻止。',''],
+[10,'哪一種入侵偵測方法是在資訊流裡依據觀察經驗監視異常狀況？',['Signature-based detection(特徵偵測)','Anomaly-based detection(異常偵測)','Stateful protocol analysis(協定狀態分析)','All above'],1,'異常偵測先建立正常行為基準，偏離基準就視為異常。','P.5'],
+[10,'以下哪一個系統是故意設計來讓攻擊者入侵的？',['Virtual machine','Worldwide Web','Honey pot','Sandbox'],2,'蜜罐（Honey pot）是誘餌系統，用來引誘並觀察攻擊者。',''],
+[10,'相較於特徵偵測(Signature-based detection)，異常偵測(Anomaly-based detection)的最大的好處為何？',['偵測比較準確','可以偵測未知的威脅','速度較快，可以做到即時偵測','異常偵測不具備優勢'],1,'特徵偵測只認得已知特徵；異常偵測看行為偏差，能抓到未知攻擊。','P.5'],
+[10,'以下哪一種入侵偵測方法需要依據廠商提供描述檔？',['Signature-based detection(特徵偵測)','Anomaly-based detection(異常偵測)','Stateful protocol analysis(協定狀態分析)','None of above'],2,'依 NIST SP 800-94，協定狀態分析依賴廠商制定的通用協定描述檔（universal profiles）。','P.5'],
+[10,'如果發生太多第一類錯誤(type-I error)，IDPS應該做怎樣的調整？',['降低IDPS偵測靈敏度','提高IDPS偵測靈敏度','降低判斷為異常的「門檻值(threshold)」','更換IDPS的偵測方法'],0,'第一類錯誤＝誤報（false positive）。降低靈敏度可減少誤報；降低門檻值反而更多誤報。',''],
+[10,'以下哪一種作法能夠有效地降低IDPS的誤判機會？',['設定IDPS警示系統的通知優先順序','將已知有風險者記入黑名單，已知安全者記入白名單','選擇IDPS警示方式，包括電子郵件通知或收機簡訊等','修改IDPS的程式，讓它更符合組織的安全政策需求'],1,'黑白名單直接排除已知對象，是調校（tuning）IDPS 減少誤判的標準做法。',''],
+[10,'要讓IDPS達到阻擋攻擊的效果，感應器(sensor)應該放在哪一種位置？',['Inline(居間感應器)','Passive(被動感應器)','Parallel','IDPS cannot defend from attacks'],0,'流量必須真的流經感應器（inline），才有辦法攔下封包。','P.14'],
+[10,'為什麼無線IDPS不適合裝置於居間(inline)的位置？',['因為無線感應器運算速度不夠快，無法即時處理','因為需要許多台無線感應器同時平行運作','因為無線IDPS對資訊流進行取樣(sampling)','無線IDPS應該適合裝置於居間位置'],2,'無線感應器輪流掃描各頻道、只取樣部分流量，看不到全部封包，所以無法居間阻擋。',''],
+[11,'以下哪一種惡意程式無法自行存在？',['Virus(病毒)','Worm(蠕蟲)','Trojan Horse(木馬程式)','Tracking cookie(追蹤cookie)'],0,'病毒必須寄生在宿主程式或檔案上；蠕蟲可獨立存在。','P.2'],
+[11,'以下哪一種惡意程式會自行擴散，不需要人的參與？',['Virus','Worm','Trojan Horse','All above'],1,'蠕蟲利用網路漏洞自我複製傳播；病毒與木馬需要使用者執行。',''],
+[11,'以下有關Melissa病毒的敘述哪一項不正確？',['A macro virus','An interpreted virus','Attached to Excel files','Spread by e-mail'],2,'Melissa 是 Word 巨集病毒，附在 Word 文件，不是 Excel。',''],
+[11,'會使用不同金鑰加密來改變病毒的外形屬於哪一種病毒？',['Scripting virus(指令碼病毒)','Compiled virus(編譯病毒)','Armoring virus(加殼病毒)','Polymorphic virus(千面人病毒)'],3,'千面人病毒每次感染換金鑰加密，外形都不同，躲避特徵比對。','P.4'],
+[11,'以下哪一種程式不屬於「行動碼(mobile code)」？',['Java Script','Active-X','Pascal','VB Script'],2,'行動碼是隨網頁下載到用戶端執行的程式；Pascal 是一般編譯式語言。','P.8'],
+[11,'以下哪一個名詞與「後門程式(backdoor)」無關？',['Zombies(殭屍程式)','SQL Injection(隱碼攻擊)','Botnet(傀儡網路攻擊)','Trojan Horse(木馬程式)'],1,'SQL 注入是攻擊網頁應用的輸入漏洞，不是植入後門。','P.11'],
+[11,'何者不算是一種駭客監看工具？',['Task Manager(任務管理器)','Sniffer(網路竊聽)','Keylogger(鍵盤側錄)','Screen snapshot(螢幕快照)'],0,'工作管理員是系統內建的管理工具。',''],
+[11,'以下哪一個不屬於rootkits的主要特性？',['具有隱藏性','能執行遠端操控存取','在系統內大量複製自己','讓入侵者擁有管理員的權限'],2,'Rootkit 重點是隱藏與取得 root 權限，不會大量自我複製（那是病毒／蠕蟲）。','P.12'],
+[11,'相較於特徵比對法，防毒軟體使用「探索方法(heuristic method)」的優點為何？',['對於識別已知惡意程式相當有效','擅長偵測已知病毒的變形、變種','可有效降低病毒偵測的誤殺','可以偵測全新的病毒'],3,'探索法分析行為與程式結構，不需既有特徵，所以能抓全新病毒；代價是誤判較多。','P.19'],
+[11,'相較之下，哪一個現象比較可能是系統遭到惡意程式攻擊？',['無線網路訊息變弱','主機上的防毒軟體被關閉','垃圾郵件數量增加','作業系統啟動的速度變慢'],1,'惡意程式常主動關閉防毒軟體以免被偵測，是明確警訊。','P.22'],
+[12,'從多層次防禦的角度看，以下哪一項工作是最內層的防禦？',['周邊防禦','資料保護','網路防禦','主機防禦'],1,'由外到內：周邊 → 網路 → 主機 → 應用 → 資料，資料保護在最內層。','P.5'],
+[12,'下面哪一種概念與多層次防禦的關係最密切？',['Weakest link(最弱環節)','Least privilege(最低權限)','Separation of duty(責任分擔)','Need to know'],0,'多層防禦是為了避免單一最弱環節被突破就全面失守。',''],
+[12,'微軟建議所有與網路連接的電腦都使用哪一種檔案系統？',['FAT','NFS','NTFS','ACL'],2,'NTFS 支援檔案層級權限（ACL）與加密，FAT 沒有。','P.9'],
+[12,'以下哪一種協定常是攻擊目標，應該避免與TCP/IP做網路連接(network binding)？',['SMTP','LDAP','NetBIOS','FTP'],2,'NetBIOS over TCP/IP 會洩漏共享資源與主機資訊，常被攻擊。','P.14'],
+[12,'以下哪一項是將許多的修補、更新、與升級收集為單一產品？',['Service pack(補丁包)','Patch(補丁)','Hotfix(熱修補)','Batch'],0,'Service pack 是累積多個修補與更新的整合包。','P.11'],
+[12,'以下哪一種產品會查驗SMTP伺服器接收的檔案沒有可疑的檔案？',['E-mail virus filter(郵件病毒過濾器)','IDS(入侵偵測系統)','Router(路由器)','Switch(交換器)'],0,'郵件病毒過濾器專門掃描進出郵件的附件。',''],
+[12,'LDAP的用途為何？',['Packet filter(封包過濾)','Directory service protocol(目錄服務協定)','DNS server','Database(資料庫)'],1,'LDAP = Lightweight Directory Access Protocol，存取目錄服務（如 Active Directory）。',''],
+[12,'有一種資料庫存取控制及安全機制，在使用者與資料庫之間隔一層伺服器，負責接受客戶端的要求，加以評估後才送給資料庫伺服器處理。這種機制的名稱為何？',['Relational database(關聯式)','Archival database(檔案式)','Hierarchical database(階層式)','Three-tiered database(三層模型)'],3,'三層架構：用戶端 → 應用伺服器（中介審核）→ 資料庫伺服器。','P.24'],
+[12,'FTP是個方便卻不太安全的傳輸協定，以下何者不屬於FTP的主要風險？',['管理員可能將過多的磁碟或檔案資訊暴露給遠端的人','FTP伺服器只能匿名使用','傳輸過程沒有加密','上傳資料可能藏有病毒'],1,'FTP 可匿名也可帳密登入，「只能匿名」是錯的敘述。','P.19'],
+[12,'在DNS伺服器插入錯誤的訊息，將網站拜訪者引導到其它網站。這是以下哪一種駭客手法？',['DNS-poisoning(DNS毒害)','DNS-hijacking(DNS劫持)','DNS-cracking','DNS-injection'],0,'在 DNS 快取塞入假紀錄＝DNS 毒害（cache poisoning）。',''],
+[12,'Unix目錄與檔案都分別擁有三個主要屬性，以下何者不屬其中之一？',['Read','Write','Modify','Execute'],2,'Unix 權限是 r / w / x（讀、寫、執行），沒有 Modify。',''],
+[12,'為了維護網頁伺服器安全，應該只安裝有必要的功能模組。請問以下何者並不是這個做法的原因？',['可以縮小承受攻擊的面積','疏於維護未使用的模組，易形成管理死角','可以減少主機承載負荷，提高服務效能','沒有必要承擔未使用模組的潛在風險'],2,'提升效能是附帶好處，不是「安全」上的理由。',''],
+[12,'以下哪一項不屬於電子郵件伺服器的基本安全任務與挑戰？',['避免郵件伺服器被挾持成為傳播垃圾郵件及病毒的中繼站','偵測並移除有病毒的信件','建立郵件伺服器的代理閘道防火牆','有效且正確地過濾垃圾郵件'],2,'中繼、病毒、垃圾信是郵件伺服器本身的任務；建代理閘道防火牆屬網路架構。',''],
+[12,'管理員在網路上測試路由器的DHCP功能時，最容易導致以下哪一種網路問題？',['組織內的IP位址混亂','產生過多廣播訊息導致網路壅塞','主機同時提連線要求，形成衝撞(collision)','造成DNS資料發生矛盾'],0,'多出一台 DHCP 伺服器會發出錯誤或重複的 IP，造成位址混亂。','P.21'],
+[12,'駭客入侵過一個系統之後，在離開前常會「清腳印」。以下哪一項是駭客清腳印的主要工作？',['留下木馬程式通報受害者後續處理狀況','刪除事件日誌','刪除部分事件檢視器功能，使其失去追蹤能力','執行病毒程式，將受害者硬碟格式化'],1,'清腳印＝刪除或竄改日誌，抹去入侵紀錄。',''],
+[13,'「非技術性風險」主要包括人為破壞、自然災害、與公共事故。以下哪一種風險屬於公共事故？',['停電','水災','火災','社交工程'],0,'停電屬公共設施事故；水災是自然災害，社交工程是人為。','P.2'],
+[13,'實體安全防禦措施可以分為事前、事中、與事後。以下哪一項工作是在事件發生中應該執行的重點？',['快速地評估狀況並採取行動','以外圍防禦達到嚇阻效果','儘量拖延入侵者的行動','記錄犯罪證據'],2,'事前嚇阻、事中拖延（爭取應變時間）、事後評估與蒐證。','P.4'],
+[13,'以下哪一項不是閉路監視系統(CCTV)需要具的能力？',['Detection(偵測)','Identification(指認)','Protection(保護)','Recognition(識別)'],2,'CCTV 是監看工具：偵測、識別、指認，本身不提供保護。','P.10'],
+[13,'以下哪一項設施屬於外圍防禦(Perimeter security)？',['閉路監視系統','電腦機房的對字鎖','大門警衛','入侵感應設備'],2,'大門警衛守在組織邊界，屬外圍防禦。',''],
+[13,'為了預防組織內的員工產生「彼此勾結」的弊端，執行以下哪種管理原則最有效？',['Separation of duties(權責分離)','Need-to-know','Job rotation(輪調)','Least knowledge'],2,'輪調打散長期固定的搭檔關係，降低串通機會。',''],
+[13,'以下何者是因為第三方人員管理疏失所產生的風險？',['派遣人力長期工作於組織內，卻未接受員工該有的審查與訓練','員工進用時未簽訂保密協定','不論內、外部人員，所有資訊使用者都遵循一樣的安全程序','給工讀生申請電子郵件帳號'],0,'派遣人員屬第三方，未經審查與訓練就長期駐點是管理疏失。',''],
+[13,'利用火焰燃燒所產生之煙幕來進行偵測的是以下哪一種火災偵測設備？',['Ionization-type smoke detectors(離子型煙幕偵測器)','Optical detectors(光學偵測器)','Heat detectors(溫度偵測器)','None of above'],1,'光學（光電）偵測器靠煙霧遮蔽或散射光線來偵測。','P.21'],
+[13,'通電中的設備起火是屬於哪一種火災？',['Type A','Type B','Type C','Type D'],2,'A 一般可燃物、B 易燃液體、C 電氣、D 可燃金屬。','P.22'],
+[13,'Data remanence(資料剩磁)一詞是指以下哪一種現象？',['檔案被刪去鏈結後，留下的資料區塊','在異地所保存的備份資料','磁碟經重複地寫入，仍然殘留的磁性','以上皆非'],2,'即使覆寫，磁碟上仍可能殘留可被還原的磁性痕跡。',''],
+[13,'以下哪一種RAID並沒有提供冗餘(redundancy)功能？',['RAID 0','RAID 1','RAID 10','RAID must have redundancy'],0,'RAID 0 只做分割（striping）求速度，壞一顆就全毀。','P.28']
+];
+const L='ABCD',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={ans:{},chs:[9,10,11,12,13],order:Q.map((_,i)=>i),pos:0,wrongOnly:false};
+try{const s=JSON.parse(localStorage.getItem('isfp-quiz')||'null');if(s&&s.ans)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('isfp-quiz',JSON.stringify(st))}catch(e){}};
+const list=()=>(st.rand||st.order.filter(i=>st.chs.includes(Q[i][0]))).filter(i=>!st.wrongOnly||(st.wset||[]).includes(i));
+function draw(){const o=Q.map((_,i)=>i).filter(i=>st.chs.includes(Q[i][0]));for(let j=o.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[o[j],o[r]]=[o[r],o[j]]}st.rand=o.slice(0,10);st.rand.forEach(i=>delete st.ans[i]);st.wrongOnly=false;st.pos=0;render()}
+function chips(){
+  $('chips').innerHTML=Object.keys(CH).map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.chs.includes(+c)}">第${c}章 ${CH[c]}</button>`).join('')+`<span class="gap"></span><button class="chip" id="all" aria-pressed="${st.chs.length===5}">全部章節</button>`;
+}
+function score(){
+  const ks=Object.keys(st.ans).map(Number),r=ks.filter(i=>st.ans[i]===Q[i][3]).length;
+  $('sRight').textContent=r;$('sDone').textContent=ks.length+'/'+Q.length;$('sPct').textContent=ks.length?Math.round(r/ks.length*100)+'%':'–';
+}
+function grid(){
+  const cur=list()[st.pos];
+  $('grid').innerHTML=Q.map((q,i)=>{const a=st.ans[i],c=a===undefined?'':a===q[3]?'r':'w';return `<button class="cell ${c}${i===cur?' cur':''}" data-i="${i}" aria-label="第${i+1}題" ${st.chs.includes(q[0])?'':'style="opacity:.25"'}>${i+1}</button>`}).join('');
+}
+function card(){
+  const ls=list();
+  if(!ls.length){$('card').innerHTML=`<div class="done"><p class="q">${st.wrongOnly?'沒有錯題，全部答對了。':'請至少選一個章節。'}</p><button class="btn main" id="exitW">回到全部題目</button></div>`;return}
+  if(st.pos>=ls.length){
+    const r=ls.filter(i=>st.ans[i]===Q[i][3]).length;
+    $('card').innerHTML=`<div class="done"><b>${r}/${ls.length}</b><p class="q">這一輪完成，正確率 ${Math.round(r/ls.length*100)}%</p><div class="nav" style="justify-content:center"><button class="btn main" id="again">${st.rand&&!st.wrongOnly?'再抽 10 題':'再做一次'}</button><button class="btn" id="wrongOnly2">只練錯題</button></div></div>`;return}
+  const i=ls[st.pos],q=Q[i],a=st.ans[i],done=a!==undefined;
+  $('card').innerHTML=`<div class="meta"><span><b>${st.rand?'隨機測驗 · ':''}第 ${st.pos+1} / ${ls.length} 題</b></span><span>題號 ${i+1}</span><span>第${q[0]}章 ${CH[q[0]]}</span>${q[5]?`<span>課本 ${q[5]}</span>`:''}</div>
+  <p class="q">${esc(q[1])}</p>
+  <div class="opts">${q[2].map((o,k)=>`<button class="opt${done?(k===q[3]?' right':k===a?' wrong':''):''}" data-k="${k}" ${done?'disabled':''}><span class="bub">${L[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="exp ${done?'show '+(a===q[3]?'ok':'no'):''}"><strong>${done?(a===q[3]?'答對了':'答錯了，正解是 '+L[q[3]]):''}</strong>${esc(q[4])}</div>
+  <div class="nav"><button class="btn" id="prev" ${st.pos?'':'disabled'}>上一題</button><button class="btn main" id="next">${st.pos===ls.length-1?'看結果':'下一題'}</button><span class="hint">1–4 / A–D 作答 · Enter 下一題</span></div>`;
+}
+function render(){chips();score();grid();card();save()}
+function pick(k){const ls=list(),i=ls[st.pos];if(i===undefined||st.ans[i]!==undefined)return;st.ans[i]=k;render()}
+function go(d){const n=list().length;st.pos=Math.max(0,Math.min(n,st.pos+d));render();$('card').scrollIntoView({block:'nearest'})}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.k!==undefined)pick(+t.dataset.k);
+  else if(t.dataset.c){const c=+t.dataset.c;st.rand=null;st.chs=st.chs.includes(c)?st.chs.filter(x=>x!==c):[...st.chs,c].sort((a,b)=>a-b);st.pos=0;render()}
+  else if(t.dataset.i!==undefined){const i=+t.dataset.i;st.rand=null;if(!st.chs.includes(Q[i][0]))st.chs=[...st.chs,Q[i][0]].sort((a,b)=>a-b);st.wrongOnly=false;st.pos=list().indexOf(i);render()}
+  else if(t.id==='all'){st.rand=null;st.chs=[9,10,11,12,13];st.pos=0;render()}
+  else if(t.id==='prev')go(-1);
+  else if(t.id==='next')go(1);
+  else if(t.id==='shuffle'||t.id==='draw2')draw();
+  else if(t.id==='wrongOnly'||t.id==='wrongOnly2'){st.wrongOnly=false;const ws=list().filter(i=>st.ans[i]!==undefined&&st.ans[i]!==Q[i][3]);ws.forEach(i=>delete st.ans[i]);st.wset=ws;st.wrongOnly=true;st.pos=0;render()}
+  else if(t.id==='exitW'){st.rand=null;st.wrongOnly=false;st.chs=[9,10,11,12,13];st.pos=0;render()}
+  else if(t.id==='again'){if(st.rand&&!st.wrongOnly)return draw();list().forEach(i=>delete st.ans[i]);st.wrongOnly=false;st.pos=0;render()}
+  else if(t.id==='reset'){st={ans:{},chs:[9,10,11,12,13],order:Q.map((_,i)=>i),pos:0,wrongOnly:false};render()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k='1234'.indexOf(e.key)>-1?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
+  if(e.key.length===1&&k>-1)pick(k);
+  else if(e.key==='Enter'||e.key==='ArrowRight'){if(!e.target.closest('button')||e.key==='ArrowRight'){e.preventDefault();go(1)}}
+  else if(e.key==='ArrowLeft')go(-1);
+});
+render();
+}
+</script>
+</body>
+</html>
